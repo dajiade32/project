@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>轮对三维可视化分析系统 </title>
+    <style>
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', system-ui;
+            background: #eaeff4; /* 浅蓝色背景 */
+            min-height: 100vh;
+            color: #333; /* 黑灰色字体 */
+        }
+        .navbar {
+            background: rgba(122, 154, 228, 0.9);
+            color: white;
+            padding: 1.2rem 2rem;
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+            border-bottom: 1px solid  rgba(122, 154, 228, 0.9);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        .container {
+            display: flex;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .sidebar {
+            width: 25%;
+            padding: 2rem;
+            background: rgba(122, 154, 228, 0.9);/* 深蓝色侧边栏 */
+            border-radius: 20px;
+            margin-right: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            color:#333;
+        }
+        .canvas-container {
+            flex: 1;
+            background: #e6f2ff; /* 浅蓝色背景 */
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            overflow: hidden;
+            position: relative;
+            height: 780px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .info-panel {
+            background: #e6f2ff;
+            padding: 1.8rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            z-index: 100;
+            width: 100%;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s ease;
+            margin-top: 15rem;
+        }
+        .info-title {
+            color: #2d7af8;
+            margin-bottom: 1.2rem;
+            font-size: 1.4rem;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(125, 211, 252, 0.3);
+            padding-bottom: 0.8rem;
+        }
+        .parameter-list { list-style: none; }
+        .parameter-item {
+            margin: 0.8rem 0;
+            padding: 0.8rem;
+            background: linear-gradient(90deg, rgba(173, 216, 230, 0.4), transparent);
+            border-radius: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+            transition: transform 0.2s ease;
+        }
+        .parameter-item:hover { transform: translateX(8px); }
+        .parameter-label {
+            color: #2d7af8;
+            font-size: 0.85rem;
+        }
+        .parameter-value { color: #333; font-weight: 500; }
+        .controls-tip {
+            position: absolute; top: 20px; left: 25px;
+            color: rgba(255, 255, 255, 0.9);
+            background: rgba(122, 154, 228, 0.9);
+            padding: 0.8rem 1.4rem;
+            border-radius: 8px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        .control-panel {
+            position: absolute; left: 120px; top: 100px;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+        .control-btn {
+            background: linear-gradient(145deg, #e6f2ff, #e6f2ff);
+            border: 1px solid #e6f2ff;
+            color: #2d7af8;
+            padding: 20px 100px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(8px);
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 500;
+        }
+        .control-btn:hover {
+            background: linear-gradient(145deg, rgba(206, 236, 255, 0.8), rgba(206, 236, 255, 0.8));
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(206, 236, 255, 0.8);
+        }
+    </style>
+</head>
+
+<body>
+<nav class="navbar">
+    <h1>轮对三维可视化分析系统</h1>
+    <div>
+        <a href="/wheels" class="control-btn" style="text-decoration: none; padding: 10px 20px;">
+            <i class="fas fa-arrow-left"></i> 返回列表
+        </a>
+        <a href="/logout" class="control-btn" style="text-decoration: none; padding: 10px 20px; margin-left: 10px;">
+            <i class="fas fa-sign-out-alt"></i> 退出
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="sidebar">
+        <div class="info-panel">
+            <h2 class="info-title">轮对参数分析</h2>
+            <ul class="parameter-list">
+                <li class="parameter-item">
+                    <span class="parameter-label">轮缘厚度</span>
+                    <span class="parameter-value" th:text="${lyhd + ' mm'}"></span>
+                </li>
+                <li class="parameter-item">
+                    <span class="parameter-label">垂直磨耗</span>
+                    <span class="parameter-value" th:text="${lycz + ' mm'}"></span>
+                </li>
+                <li class="parameter-item">
+                    <span class="parameter-label">圆周磨耗</span>
+                    <span class="parameter-value" th:text="${tmyz + ' mm'}"></span>
+                </li>
+                <li class="parameter-item">
+                    <span class="parameter-label">轮辋厚度</span>
+                    <span class="parameter-value" th:text="${lwhd + ' mm'}"></span>
+                </li>
+                <li class="parameter-item">
+                    <span class="parameter-label">轮径</span>
+                    <span class="parameter-value" th:text="${lj + ' mm'}"></span>
+                </li>
+                <li class="parameter-item">
+                    <span class="parameter-label">内侧距</span>
+                    <span class="parameter-value" th:text="${ncj + ' mm'}"></span>
+                </li>
+            </ul>
+        </div>
+
+        <!-- 左侧操作面板 -->
+        <div class="control-panel">
+            <button class="control-btn" id="auto-rotate">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2v4l3 3-3 3V8c-3.31 0-6 3.13-6 6h2c0-2.76 2.24-5 5-5s5 2.24 5 5h2c0-3.87-3.13-7-7-7zm1 9.29c.88-.39 1.5-1.26 1.5-2.29 0-1.38-1.12-2.5-2.5-2.5S9.5 10.62 9.5 12c0 1.03.62 1.9 1.5 2.29v3.3l3.5-3.5-3.5-3.5v2.29c-.88.39-1.5 1.26-1.5 2.29 0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5c0-1.03-.62-1.9-1.5-2.29V9.41l5 5-5 5v-3.3z"/>
+                </svg>
+                自动旋转
+            </button>
+            <button class="control-btn" id="wireframe">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 3h18v18H3V3m2 2v14h14V5H5z"/>
+                </svg>
+                线框模式
+            </button>
+            <button class="control-btn" id="reset-view">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 5c-3.87 0-7 3.13-7 7h2c0-2.76 2.24-5 5-5s5 2.24 5 5h2c0-3.87-3.13-7-7-7zm1 9.29c.88-.39 1.5-1.26 1.5-2.29 0-1.38-1.12-2.5-2.5-2.5S9.5 10.62 9.5 12c0 1.03.62 1.9 1.5 2.29v3.3l3.5-3.5-3.5-3.5v2.29c-.88.39-1.5 1.26-1.5 2.29 0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5c0-1.03-.62-1.9-1.5-2.29V9.41l5 5-5 5v-3.3z"/>
+                </svg>
+                重置视角
+            </button>
+        </div>
+    </div>
+
+    <div class="canvas-container" id="canvas-container">
+        <!-- 底部提示 -->
+        <div class="controls-tip">
+            🖱️ 操作控制：左键旋转 · 右键平移 · 滚轮缩放
+        </div>
+    </div>
+</div>
+
+<!-- 用于存放后台传入参数 -->
+<div id="data-container" style="display:none;"
+     th:data-lyhd="${lyhd}"
+     th:data-lycz="${lycz}"
+     th:data-tmyz="${tmyz}"
+     th:data-lwhd="${lwhd}"
+     th:data-lj="${lj}"
+     th:data-ncj="${ncj}">
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/RGBELoader.js"></script>
+<script>
+        // ---------- 1. 文本标注Sprite ----------
+        function createTextSprite(message, parameters = {}) {
+            const fontface = parameters.fontface || "楷体";
+            const fontsize = parameters.fontsize || 24;
+            const borderThickness = parameters.borderThickness || 4;//122, 154, 228, 0.9
+            const borderColor = parameters.borderColor || { r:116, g:168, b:219, a:0.9 };
+            const backgroundColor = parameters.backgroundColor || { r:45, g:122, b:248, a:0.9 };
+
+            const canvas = document.createElement('canvas');
+            const context = canvas.getContext('2d');
+            context.font = fontsize + "px " + fontface;
+            // 计算文字宽度
+            const metrics = context.measureText(message);
+            const textWidth = metrics.width;
+            canvas.width = textWidth + borderThickness * 2;
+            canvas.height = fontsize * 1.4 + borderThickness * 2;
+
+            // 绘制背景
+            context.fillStyle = `rgba(${backgroundColor.r},${backgroundColor.g},${backgroundColor.b},${backgroundColor.a})`;
+            context.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 绘制边框
+            context.strokeStyle = `rgba(${borderColor.r},${borderColor.g},${borderColor.b},${borderColor.a})`;
+            context.lineWidth = borderThickness;
+            context.strokeRect(0, 0, canvas.width, canvas.height);
+
+            // 绘制文字
+            context.fillStyle = "rgba(0, 0, 0, 1.0)";
+            context.font = fontsize + "px " + fontface;
+            context.fillText(message, borderThickness, fontsize + borderThickness);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.needsUpdate = true;
+            const spriteMaterial = new THREE.SpriteMaterial({ map: texture });
+            const sprite = new THREE.Sprite(spriteMaterial);
+            // 调整sprite缩放
+            sprite.scale.set(canvas.width * 0.006, canvas.height * 0.006, 1);
+            return sprite;
+        }
+
+        // ---------- 2. 初始化场景 ----------
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xe6f2ff); // 浅蓝色背景
+
+        // 灯光系统：增加强度以突出金属质感
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+        scene.add(ambientLight);
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 2);
+        directionalLight.position.set(5, 10, 5);
+        directionalLight.castShadow = true;
+        directionalLight.shadow.mapSize.width = 4096;
+        directionalLight.shadow.mapSize.height = 4096;
+        scene.add(directionalLight);
+
+        // ---------- 3. 获取后台参数 ----------
+        const dataContainer = document.getElementById('data-container');
+        const params = {
+            lyhd: parseFloat(dataContainer.dataset.lyhd) || 33.0,   // 轮缘厚度
+            lycz: parseFloat(dataContainer.dataset.lycz) || 1.5,    // 垂直磨耗
+            tmyz: parseFloat(dataContainer.dataset.tmyz) || 2.0,    // 圆周磨耗
+            lwhd: parseFloat(dataContainer.dataset.lwhd) || 28.5,   // 轮辋厚度
+            lj:   parseFloat(dataContainer.dataset.lj)   || 840,    // 轮径
+            ncj:  parseFloat(dataContainer.dataset.ncj)  || 1353    // 内侧距
+        };
+
+        // ---------- 4. 创建更贴近真实的车轮几何 ----------
+        function createRealWheel(params) {
+            const group = new THREE.Group();
+            const scale = 0.001; // 毫米 -> 米
+
+            // 常用尺寸
+            const wheelRadius = (params.lj * scale) / 2;   // 车轮半径
+            const discThickness = (params.lwhd * scale) * 1.6; // 轮盘厚度(可比轮辋厚度稍小)
+            const flangeThickness = (params.lwhd * scale) * 1.4; // 轮缘厚度部分
+            const hubRadius = wheelRadius * 0.5;     // 轮毂半径(大概车轮半径的35%)
+            const hubThickness = (params.lwhd * scale * 5); // 轮毂厚度
+
+            // 材质(深灰色、适度金属质感、低环境反射)
+            const wheelMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0x333333, // 设置材质颜色为深灰色
+                metalness: 0.6, // 设置金属度为0.6，保留一定的金属质感
+                roughness: 0.4, // 设置粗糙度为0.4，表面稍微粗糙一些
+                clearcoat: 0.3, // 设置透明涂层强度为0.3，减少涂层效果
+                clearcoatRoughness: 0.2, // 设置透明涂层的粗糙度为0.2
+                envMapIntensity: 0.3 // 设置环境贴图强度为0.3，进一步减少环境反射效果
+            });
+
+            // 1) 轮盘 (主圆盘)
+            const discGeometry = new THREE.CylinderGeometry(
+                wheelRadius * 0.98,    // top radius
+                wheelRadius,           // bottom radius(略微有锥度)
+                discThickness,         // height
+                64, 1, true
+            );
+            discGeometry.rotateZ(Math.PI / 2); // 使中轴沿 x 轴
+            const disc = new THREE.Mesh(discGeometry, wheelMaterial);
+
+            // 2) 轮缘(法兰) - 贴近外边缘的一小段突起
+            // 半径略大于轮盘
+            const flangeGeometry = new THREE.CylinderGeometry(
+                wheelRadius * 1.03,
+                wheelRadius * 1.03,
+                flangeThickness,
+                64
+            );
+            flangeGeometry.rotateZ(Math.PI / 2);
+            // 将轮缘稍微移动到轮盘一侧
+            flangeGeometry.translate(0, 0, discThickness * 0.5 + flangeThickness * 0.5);
+            const flange = new THREE.Mesh(flangeGeometry, wheelMaterial);
+
+            // 3) 轮毂 (中心鼓包)
+            const hubGeometry = new THREE.CylinderGeometry(
+                hubRadius,
+                hubRadius,
+                hubThickness,
+                32
+            );
+            hubGeometry.rotateZ(Math.PI / 2);
+            const hub = new THREE.Mesh(hubGeometry, wheelMaterial);
+
+            group.add(disc, flange, hub);
+            return group;
+        }
+
+        // 创建左右车轮 + 轴
+        function createWheelSet(params) {
+            const group = new THREE.Group();
+
+            // 1. 定义一个“放大系数”，让轮子更厚实/更大
+            const scaleFactor = 3; // 例如放大 1.3 倍
+
+            // 2. 复制一份参数，避免直接修改原 params
+            const newParams = { ...params };
+            // 2.1 放大轮径 lj、轮辋厚度 lwhd、内侧距 ncj
+            newParams.lj   *= scaleFactor;   // 车轮直径
+            newParams.lwhd *= scaleFactor;   // 轮辋厚度
+            newParams.ncj  *= scaleFactor;   // 内侧距
+            newParams.ncj  *= 0.8;   // 内侧距
+
+            // 3. 转换为米的比例
+            const scale = 0.001;
+
+            // 4. 创建左右车轮
+            const leftWheel = createRealWheel(newParams);
+            leftWheel.position.x = - (newParams.ncj * scale) / 2;
+            const rightWheel = createRealWheel(newParams);
+            rightWheel.position.x = (newParams.ncj * scale) / 2;
+            group.add(leftWheel, rightWheel);
+
+            // 5. 调整车轴尺寸：长度 & 半径
+            const axleFactor = 10; // 轴的粗细放大系数
+            const axleLength = (newParams.ncj + newParams.lj) * scale;
+            const axleRadius = (newParams.lwhd * scale) * 0.3 * axleFactor;
+            const axleGeometry = new THREE.CylinderGeometry(axleRadius, axleRadius, axleLength, 32);
+            axleGeometry.rotateZ(Math.PI / 2);
+
+            // 车轴材质与车轮材质一致
+            const axleMaterial = new THREE.MeshPhysicalMaterial({
+                color: 0x333333, // 设置材质颜色为深灰色
+                metalness: 0.6, // 设置金属度为0.6，保留一定的金属质感
+                roughness: 0.4, // 设置粗糙度为0.4，表面稍微粗糙一些
+                clearcoat: 0.3, // 设置透明涂层强度为0.3，减少涂层效果
+                clearcoatRoughness: 0.2, // 设置透明涂层的粗糙度为0.2
+                envMapIntensity: 0.3 // 设置环境贴图强度为0.3，进一步减少环境反射效果
+            });
+
+            const axle = new THREE.Mesh(axleGeometry, axleMaterial);
+            group.add(axle);
+
+            // -------- 在左右车轮周围放置标注，防止重叠 --------
+            const paramTexts = [
+                `轮缘厚度: ${newParams.lyhd} mm`,
+                `垂直磨耗: ${newParams.lycz} mm`,
+                `圆周磨耗: ${newParams.tmyz} mm`,
+                `轮辋厚度: ${newParams.lwhd} mm`,
+                `轮径: ${newParams.lj} mm`,
+                `内侧距: ${newParams.ncj} mm`
+            ];
+
+            let radiusOffset = 0.15;  // 调整标注分布半径
+            const baseR = (newParams.lj * scale) / 2 + radiusOffset;
+
+            // 左车轮分配 3 个标签
+            for (let i = 0; i < 3; i++) {
+                const angle = (Math.PI * 2 / 3) * i;
+                const label = createTextSprite(paramTexts[i], { fontsize: 24 });
+                const x = leftWheel.position.x;
+                const y = Math.sin(angle) * baseR;
+                const z = Math.cos(angle) * baseR;
+                label.position.set(x, y, z);
+                group.add(label);
+            }
+            // 右车轮同理
+            for (let i = 3; i < 6; i++) {
+                const angle = (Math.PI * 2 / 3) * (i - 3);
+                const label = createTextSprite(paramTexts[i], { fontsize: 24 });
+                const x = rightWheel.position.x;
+                const y = Math.sin(angle) * baseR;
+                const z = Math.cos(angle) * baseR;
+                label.position.set(x, y, z);
+                group.add(label);
+            }
+
+            return group;
+        }
+
+        const wheelSet = createWheelSet(params);
+        scene.add(wheelSet);
+
+        // ---------- 6. 相机 & 渲染器 ----------
+        const camera = new THREE.PerspectiveCamera(45,
+            window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(2.5, 1.8, 3.5);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.3;
+        renderer.setSize(
+            document.querySelector('.canvas-container').clientWidth,
+            document.querySelector('.canvas-container').clientHeight
+        );
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        // ---------- 7. 轨道控制器 ----------
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.minDistance = 1;
+        controls.maxDistance = 10;
+
+        // ---------- 8. 动画循环 ----------
+        let autoRotate = true;
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = clock.getDelta();
+            if(autoRotate) {
+                wheelSet.rotation.y += delta * 0.5;
+            }
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // ---------- 9. 按钮交互 ----------
+        document.getElementById('auto-rotate').addEventListener('click', function() {
+            autoRotate = !autoRotate;
+            this.textContent = autoRotate ? '停止旋转' : '自动旋转';
+        });
+        document.getElementById('wireframe').addEventListener('click', () => {
+            wheelSet.traverse(child => {
+                if(child.isMesh) {
+                    child.material.wireframe = !child.material.wireframe;
+                }
+            });
+        });
+        document.getElementById('reset-view').addEventListener('click', () => {
+            controls.reset();
+            camera.position.set(2.5, 1.8, 3.5);
+            controls.update();
+        });
+
+        // ---------- 10. 窗口自适应 ----------
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(
+                document.querySelector('.canvas-container').clientWidth,
+                document.querySelector('.canvas-container').clientHeight
+            );
+        });
+
+        animate();
+    </script>
+</body>
+</html>

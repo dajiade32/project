@@ -1,0 +1,117 @@
+<?xml version="1.0" ?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- artifactId一般和项目名一致 -->
+    <groupId>tech.yasaishi</groupId>
+    <artifactId>WheelDataProject</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <!-- 导出格式为jar -->
+    <packaging>jar</packaging>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>2.7.0</version>
+        <relativePath/> <!-- lookup parent from repository --> 
+    </parent>
+    
+    <dependencies>
+        <!-- Web starter -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+        <!-- Thymeleaf starter for web MVC - for HTML templates -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+        <!-- Spring Data JPA starter -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+        <!-- MySQL driver -->
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <!-- Optional: Spring Boot DevTools for auto reload -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+        <!-- Spring Boot Starter Test包括JUnit以及其他测试工具 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.junit.vintage</groupId>
+                    <artifactId>junit-vintage-engine</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.mathworks</groupId>
+            <artifactId>engine</artifactId>
+            <version>25.1</version> <!-- MATLAB R2025a -->
+            <scope>system</scope>
+            <systemPath>D:/Program Files/MATLAB/R2025a/extern/engines/java/jar/engine.jar</systemPath>
+        </dependency>
+        <dependency>
+            <groupId>org.python</groupId>
+            <artifactId>jython-standalone</artifactId>
+            <version>2.7.3</version>
+        </dependency>
+    </dependencies>
+    <!-- 指定编码方式 -->
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+    </properties>
+    <!-- 如果要导出war格式的文件，并且指定版本和一些其他信息，必须要使用插件 -->
+<!--    <build>-->
+<!--        <finalName>${project.artifactId}</finalName>-->
+<!--        <plugins>-->
+<!--            <plugin>-->
+<!--                <artifactId>maven-war-plugin</artifactId>-->
+<!--                <version>3.3.1</version>-->
+<!--                <configuration>-->
+<!--                    <webResources>-->
+<!--                        <resource>-->
+<!--                            <directory>src/main/webapp/WEB-INF</directory>-->
+<!--                            <includes>-->
+<!--                                <include>web.xml</include>-->
+<!--                            </includes>-->
+<!--                            <targetPath>WEB-INF</targetPath>-->
+<!--                        </resource>-->
+<!--                    </webResources>-->
+<!--                    <outputDirectory>/Users/shiyasai/Desktop/code/Java/apache-tomcat-8.5.95/webapps</outputDirectory>-->
+<!--                    &lt;!&ndash; 如果您想自定义WAR文件名 &ndash;&gt;-->
+<!--                </configuration>-->
+<!--            </plugin>-->
+<!--            <plugin>-->
+<!--                <groupId>org.eclipse.jetty</groupId>-->
+<!--                <artifactId>jetty-maven-plugin</artifactId>-->
+<!--                <version>9.4.35.v20201120</version>-->
+<!--                <configuration>-->
+<!--                    <scanIntervalSeconds>10</scanIntervalSeconds>-->
+<!--                    <httpConnector>-->
+<!--                        <port>8080</port>-->
+<!--                    </httpConnector>-->
+<!--                    <stopPort>8005</stopPort>-->
+<!--                    <stopKey>STOP</stopKey>-->
+<!--                    <stopWait>10</stopWait>-->
+<!--                </configuration>-->
+<!--            </plugin>-->
+<!--        </plugins>-->
+<!--    </build>-->
+    
+</project>

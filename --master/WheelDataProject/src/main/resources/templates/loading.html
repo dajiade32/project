@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>计算中...</title>
+  <style>
+        /* 加载动画遮罩层 */
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: #f8f9fa;
+            font-family: sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #loading-container {
+            text-align: center;
+        }
+        .spinner {
+            border: 5px solid rgba(0, 0, 0, 0.1);
+            border-top-color: #2A5C82;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+<div id="loading-container">
+  <div class="spinner"></div>
+  <p>正在计算，请稍候...</p>
+</div>
+
+<script>
+        // 从后端传递过来的 id（Thymeleaf 表达式）
+        var id = /*[[${id}]]*/ 'defaultId';
+
+        function checkStatus() {
+            fetch('/checkStatus?id=' + id)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.done) {
+                        // 计算完成后跳转到结果页面（例如 result.html）
+                        window.location.href = '/result?id=' + id;
+                    } else {
+                        // 继续轮询，每隔 2 秒检查一次
+                        setTimeout(checkStatus, 2000);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    // 出现错误时也可以选择重新轮询或提示错误信息
+                    setTimeout(checkStatus, 2000);
+                });
+        }
+        // 启动轮询
+        checkStatus();
+    </script>
+</body>
+</html>

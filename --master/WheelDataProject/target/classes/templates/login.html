@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>车轮数据管理系统 - 登录</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0066ff;
+            --secondary-color: #0052cc;
+            --accent-color: #00b366;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 深蓝色渐变背景 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #001a4d 0%, #003d99 30%, #0052cc 60%, #003d99 100%);
+            z-index: -2;
+        }
+
+        /* 高铁背景图 */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('https://images.pexels.com/photos/312418/pexels-photo-312418.jpeg?auto=compress&cs=tinysrgb&w=1600');
+            background-position: center bottom;
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed;
+            opacity: 0.5;
+            z-index: -1;
+        }
+
+        /* 毛玻璃效果叠加 */
+        .login-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(2px);
+            background: linear-gradient(180deg, rgba(0, 26, 77, 0.6) 0%, rgba(0, 61, 153, 0.5) 100%);
+        }
+
+        /* 容器 */
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+        }
+
+        /* 卡片样式 */
+        .login-card {
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 15px;
+            box-shadow: 0 25px 50px rgba(0, 26, 77, 0.4), 0 0 60px rgba(0, 102, 255, 0.2);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* 头部 */
+        .login-header {
+            background: linear-gradient(135deg, #0052cc 0%, #003d99 100%);
+            padding: 3rem 2rem 2.5rem;
+            text-align: center;
+            color: white;
+        }
+
+        .login-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+
+        .login-header i {
+            font-size: 2.5rem;
+        }
+
+        .login-header p {
+            font-size: 0.95rem;
+            opacity: 0.95;
+            margin: 0;
+        }
+
+        /* 表单区域 */
+        .login-form {
+            padding: 2.5rem 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .form-label i {
+            font-size: 0.9rem;
+            color: #0052cc;
+        }
+
+        .form-control {
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+
+        .form-control:focus {
+            border-color: #0052cc;
+            background-color: white;
+            box-shadow: 0 0 0 0.3rem rgba(0, 82, 204, 0.15);
+            outline: none;
+        }
+
+        .form-control::placeholder {
+            color: #999;
+        }
+
+        /* 记住密码 */
+        .remember-section {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-check {
+            display: flex;
+            align-items: center;
+        }
+
+        .form-check-input {
+            width: 18px;
+            height: 18px;
+            margin-right: 0.5rem;
+            cursor: pointer;
+            border: 2px solid #ddd;
+            border-radius: 4px;
+            accent-color: #0052cc;
+        }
+
+        .form-check-input:checked {
+            background-color: #0052cc;
+            border-color: #0052cc;
+        }
+
+        .form-check-label {
+            cursor: pointer;
+            margin: 0;
+            color: #555;
+            font-size: 0.9rem;
+            user-select: none;
+        }
+
+        /* 登录按钮 */
+        .login-btn {
+            width: 100%;
+            padding: 0.95rem;
+            background: linear-gradient(135deg, #0052cc 0%, #0066ff 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05rem;
+        }
+
+        .login-btn:hover {
+            background: linear-gradient(135deg, #0052cc 0%, #0052cc 100%);
+            box-shadow: 0 10px 30px rgba(0, 82, 204, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 演示用户 */
+        .demo-user {
+            background-color: #e8f4ff;
+            border-left: 4px solid #0052cc;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .demo-user p {
+            margin: 0.3rem 0;
+            color: #333;
+        }
+
+        .demo-user strong {
+            color: #0052cc;
+        }
+
+        /* 底部版本信息 */
+        .login-footer {
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.8);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .login-footer i {
+            margin-right: 0.25rem;
+            color: #00b366;
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .login-container {
+                margin: 1rem;
+            }
+
+            .login-header {
+                padding: 2rem 1.5rem 1.5rem;
+            }
+
+            .login-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .login-form {
+                padding: 1.5rem 1rem;
+            }
+        }
+
+        /* 输入框聚焦动画 */
+        .form-group input:focus {
+            animation: focusInput 0.3s ease;
+        }
+
+        @keyframes focusInput {
+            0% {
+                transform: scale(0.98);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="login-wrapper">
+    <div class="login-container">
+        <div class="login-card">
+            <!-- 头部 -->
+            <div class="login-header">
+                <h1>
+                    <i class="bi bi-gear-fill"></i>
+                    车轮数据管理
+                </h1>
+                <p>智能轮胎监测系统</p>
+            </div>
+
+            <!-- 登录表单 -->
+            <div class="login-form">
+                <form th:action="@{/login}" method="post">
+                    <!-- 用户名 -->
+                    <div class="form-group">
+                        <label class="form-label" for="username">
+                            <i class="bi bi-person-circle"></i>
+                            用户名
+                        </label>
+                        <input type="text"
+                               class="form-control"
+                               id="username"
+                               name="username"
+                               placeholder="请输入用户名"
+                               value="admin"
+                               required>
+                    </div>
+
+                    <!-- 密码 -->
+                    <div class="form-group">
+                        <label class="form-label" for="password">
+                            <i class="bi bi-lock-fill"></i>
+                            密码
+                        </label>
+                        <input type="password"
+                               class="form-control"
+                               id="password"
+                               name="password"
+                               placeholder="请输入密码"
+                               value="123"
+                               required>
+                    </div>
+
+                    <!-- 记住密码 -->
+                    <div class="remember-section">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="remember" name="remember">
+                            <label class="form-check-label" for="remember">记住我</label>
+                        </div>
+                    </div>
+
+                    <!-- 登录按钮 -->
+                    <button type="submit" class="login-btn">
+                        <i class="bi bi-box-arrow-in-right" style="margin-right: 0.5rem;"></i>
+                        登 录
+                    </button>
+
+                    <!-- 演示用户提示 -->
+                    <div class="demo-user">
+                        <p><i class="bi bi-info-circle" style="color: #0052cc;"></i> <strong>演示账户</strong></p>
+                        <p>用户名: <strong>admin</strong></p>
+                        <p>密码: <strong>123</strong></p>
+                    </div>
+                </form>
+            </div>
+
+            <!-- 底部 -->
+            <div class="login-footer">
+                <i class="bi bi-shield-check"></i>
+                安全的数据管理系统 | 版本 2.0
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // 页面加载动画
+    document.addEventListener('DOMContentLoaded', function() {
+        const loginCard = document.querySelector('.login-card');
+        loginCard.style.opacity = '0';
+        loginCard.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            loginCard.style.transition = 'all 0.6s ease';
+            loginCard.style.opacity = '1';
+            loginCard.style.transform = 'translateY(0)';
+        }, 100);
+    });
+
+    // 表单验证
+    document.querySelector('.login-form form').addEventListener('submit', function(e) {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+
+        if (!username || !password) {
+            e.preventDefault();
+            alert('请输入用户名和密码');
+            return false;
+        }
+    });
+
+    // 输入框焦点效果
+    document.querySelectorAll('.form-control').forEach(input => {
+        input.addEventListener('focus', function() {
+            this.parentElement.style.transform = 'scale(1.02)';
+        });
+
+        input.addEventListener('blur', function() {
+            this.parentElement.style.transform = 'scale(1)';
+        });
+    });
+</script>
+</body>
+</html>

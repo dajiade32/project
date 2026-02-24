@@ -1,0 +1,39 @@
+{
+  "timestamp": "2026-02-24 15:46:02",
+  "description": "RUL预测算法演示结果",
+  "modules_tested": [
+    "FARProcessor (数据预处理)",
+    "AttentionDTW (注意力DTW)",
+    "DualChannelCNNLSTM (双通道CNN-LSTM)",
+    "DDPGAgent (强化学习优化器)",
+    "完整预测流程",
+    "训练演示"
+  ],
+  "predictions": [
+    {
+      "true_rul": 218.5430534813131,
+      "predicted_rul": 0,
+      "health_indicator": 0
+    },
+    {
+      "true_rul": 272.9710922927893,
+      "predicted_rul": 0,
+      "health_indicator": 0
+    },
+    {
+      "true_rul": 499.2563801268273,
+      "predicted_rul": 0,
+      "health_indicator": 0
+    },
+    {
+      "true_rul": 186.7741305147623,
+      "predicted_rul": 0,
+      "health_indicator": 0
+    },
+    {
+      "true_rul": 469.64969528869045,
+      "predicted_rul": 0,
+      "health_indicator": 0
+    }
+  ]
+}

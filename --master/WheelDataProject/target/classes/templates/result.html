@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>铁路货车车轮健康智能判别系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+    :root {
+      --primary-color: #2A5C82;
+      --secondary-color: #32BEA6;
+      --warning-color: #FFA726;
+      --danger-color: #E57373;
+      --success-color: #81C784;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      margin: 0;
+      padding: 2rem;
+      min-height: 100vh;
+      color: #2d3748;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 1.5rem;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      padding: 2.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .header h1 {
+      color: var(--primary-color);
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .header p {
+      color: #718096;
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .nav-btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-btn-primary {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    .nav-btn-primary:hover {
+      background: var(--secondary-color);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(50, 190, 166, 0.3);
+    }
+
+    .nav-btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-dark);
+    }
+
+    .nav-btn-secondary:hover {
+      background: #cbd5e0;
+      transform: translateY(-2px);
+    }
+
+    .nav-btn-info {
+      background: #63b3ed;
+      color: white;
+    }
+
+    .nav-btn-info:hover {
+      background: #4299e1;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(99, 179, 237, 0.3);
+    }
+    .dashboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+    .card {
+      background: white;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+    .chart-container {
+      height: 400px;
+      background: #f8fafc;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+    .lifecycle-progress {
+      margin: 2rem 0;
+      position: relative;
+    }
+    .progress-bar {
+      height: 24px;
+      background: #e2e8f0;
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      width: calc((var(--remaining-life) / var(--total-life)) * 100%);
+      background: linear-gradient(90deg, var(--status-color) 0%, var(--status-color-dark) 100%);
+      border-radius: 12px;
+      transition: width 0.5s ease, background 0.3s ease;
+    }
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      margin-top: 1rem;
+    }
+    .status-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 1rem;
+      background: var(--status-color);
+      color: white;
+    }
+    .status-text {
+      font-weight: 600;
+      color: var(--status-color);
+      font-size: 1.2rem;
+    }
+    .data-card {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+    .data-item {
+      text-align: center;
+      padding: 1.5rem;
+      background: #f8fafc;
+      border-radius: 1rem;
+    }
+    .data-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin: 0.5rem 0;
+    }
+    .data-label {
+      color: #718096;
+      font-size: 0.9rem;
+    }
+    /* 模型预测结果区域 */
+    .model-results {
+      margin-top: 3rem;
+    }
+    .model-results h2 {
+      color: var(--primary-color);
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .model-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+    .model-card {
+      background: #f8fafc;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    }
+    .model-card h3 {
+      margin-top: 0;
+      color: var(--secondary-color);
+    }
+    .model-card p {
+      margin: 0.5rem 0;
+    }
+    /* 健康评估折线图区域（使用 ECharts 展示） */
+    .evaluation-chart {
+      height: 200px;
+      margin-top: 1rem;
+    }
+    .footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: #718096;
+      font-size: 0.9rem;
+    }
+    /* 生命周期状态样式 */
+    .status-normal { --status-color: var(--success-color); --status-color-dark: #4CAF50; }
+    .status-warning { --status-color: var(--warning-color); --status-color-dark: #FF9800; }
+    .status-critical { --status-color: var(--danger-color); --status-color-dark: #F44336; }
+    .status-expired { --status-color: #64748b; --status-color-dark: #475569; }
+  </style>
+    <!-- 引入 jQuery 与 ECharts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-train"></i>铁路货车车轮健康智能判别系统</h1>
+        <p>基于实时传感器数据的智能寿命预测与健康状态分析</p>
+    </div>
+
+    <!-- 导航按钮 -->
+    <div class="nav-buttons">
+        <a href="/wheels" class="nav-btn nav-btn-primary">
+            <i class="fas fa-list"></i> 返回数据列表
+        </a>
+        <form th:action="@{/3d}" method="post" style="display: inline;">
+            <input type="hidden" name="id" th:value="${currentWheel.id}">
+            <input type="hidden" name="time" th:value="${currentWheel.time}">
+            <input type="hidden" name="lyhd" th:value="${currentWheel.lyhd}">
+            <input type="hidden" name="lycz" th:value="${currentWheel.lycz}">
+            <input type="hidden" name="tmyz" th:value="${currentWheel.tmyz}">
+            <input type="hidden" name="lwhd" th:value="${currentWheel.lwhd}">
+            <input type="hidden" name="lj" th:value="${currentWheel.lj}">
+            <input type="hidden" name="ncj" th:value="${currentWheel.ncj}">
+            <button type="submit" class="nav-btn nav-btn-info">
+                <i class="fas fa-cube"></i> 查看3D模型
+            </button>
+        </form>
+        <a href="/logout" class="nav-btn nav-btn-secondary">
+            <i class="fas fa-sign-out-alt"></i> 退出登录
+        </a>
+    </div>
+
+    <div class="dashboard">
+        <div class="card">
+            <h3><i class="fas fa-chart-line"></i> 传感器数据趋势</h3>
+            <div class="chart-container">
+                <img src="/images/before1.svg" alt="Sensor Data" style="width:100%; height:100%; object-fit: cover;">
+            </div>
+        </div>
+
+        <div class="card">
+            <h3><i class="fas fa-heartbeat"></i> 健康状态分析</h3>
+            <div class="lifecycle-progress"
+                 th:style="'--remaining-life:' + ${remainingLife1} + '; --total-life:' + ${totalHours} + ';'"
+                 th:classappend="${remainingLife1 / totalHours > 0.5 ? 'status-normal' :
+                          (remainingLife1 / totalHours > 0.2 ? 'status-warning' :
+                          (remainingLife1 > 0 ? 'status-critical' : 'status-expired'))}">
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="status-indicator">
+                    <div class="status-icon">
+                        <i th:class="${remainingLife1 / totalHours > 0.5 ? 'fa-solid fa-check' :
+                          (remainingLife1 / totalHours > 0.2 ? 'fa-solid fa-triangle-exclamation' :
+                          (remainingLife1 > 0 ? 'fa-solid fa-skull' : 'fa-solid fa-ban'))}"></i>
+                    </div>
+                    <div class="status-text">
+            <span th:text="${remainingLife1 / totalHours > 0.5 ? '正常服役期' :
+                          (remainingLife1 / totalHours > 0.2 ? '维护预警期' :
+                          (remainingLife1 > 0 ? '临界更换期' : '已报废'))}"></span>
+                        <div class="status-detail" th:text="'剩余 ' + ${remainingLife1} + ' 小时 (' + ${#numbers.formatDecimal(remainingLife1/totalHours*100, 1, 1)} + '%)'"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="data-card">
+                <div class="data-item">
+                    <div class="data-value" th:text="${remainingLife1}"></div>
+                    <div class="data-label">剩余寿命 (小时)</div>
+                </div>
+                <div class="data-item">
+                    <div class="data-value" th:text="${runtime}"></div>
+                    <div class="data-label">累计运行时间</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模型预测结果部分 -->
+    <div class="model-results">
+        <h2>模型预测结果</h2>
+        <div class="model-cards">
+            <!-- 模型1: cnn+lstm+多尺度 -->
+            <div class="model-card">
+                <h3>模型1：cnn+lstm+多尺度</h3>
+                <p>剩余寿命：<span th:text="${remainingLife1}"></span> 小时</p>
+                <p>剩余天数：<span th:text="${remainingDays1}"></span> 天</p>
+                <p>健康指标：<span th:text="${healthIndicator1}"></span></p>
+                <p>健康评估曲线：</p>
+                <!-- 使用 ECharts 展示，div 容器替代 canvas -->
+                <div id="evaluationCurve1" class="evaluation-chart"></div>
+            </div>
+            <!-- 模型2: cnn+bilstm+多头注意力机制 -->
+            <div class="model-card">
+                <h3>模型2：cnn+bilstm+多头注意力机制</h3>
+                <p>剩余寿命：<span th:text="${remainingLife2}"></span> 小时</p>
+                <p>剩余天数：<span th:text="${remainingDays2}"></span> 天</p>
+                <p>健康指标：<span th:text="${healthIndicator2}"></span></p>
+                <p>健康评估曲线：</p>
+                <div id="evaluationCurve2" class="evaluation-chart"></div>
+            </div>
+            <!-- 模型3: bigru+多头注意力机制 -->
+            <div class="model-card">
+                <h3>模型3：bigru+多头注意力机制</h3>
+                <p>剩余寿命：<span th:text="${remainingLife3}"></span> 小时</p>
+                <p>剩余天数：<span th:text="${remainingDays3}"></span> 天</p>
+                <p>健康指标：<span th:text="${healthIndicator3}"></span></p>
+                <p>健康评估曲线：</p>
+                <div id="evaluationCurve3" class="evaluation-chart"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 铁路货车车轮健康智能判别系统 | 实时健康监测平台</p>
+    </div>
+</div>
+
+<!-- ECharts 图表初始化脚本 -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 生成模拟数据：利用三角函数和随机扰动生成10个数据点
+  function generateSimulatedData(base, amplitude, count) {
+    return Array.from({length: count}, (_, i) => {
+      return Math.round(base + amplitude * Math.sin(i / 2) + Math.random() * 3);
+    });
+  }
+  var evaluationCurve1Data = generateSimulatedData(20, 5, 10);
+  var evaluationCurve2Data = generateSimulatedData(22, 4, 10);
+  var evaluationCurve3Data = generateSimulatedData(18, 6, 10);
+
+  // 初始化 ECharts 折线图
+  function initEChart(chartId, data, chartTitle) {
+    var chartDom = document.getElementById(chartId);
+    var myChart = echarts.init(chartDom);
+    var option = {
+      title: {
+        text: chartTitle,
+        left: 'center',
+        textStyle: {
+          fontFamily: 'Segoe UI',
+          fontSize: 14,
+          color: '#333'
+        }
+      },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: 'rgba(0,0,0,0.7)',
+        padding: 10,
+        textStyle: {
+          fontFamily: 'Segoe UI',
+          fontSize: 12
+        }
+      },
+      xAxis: {
+        type: 'category',
+        data: data.map((_, i) => '时刻 ' + (i + 1)),
+        axisLine: { lineStyle: { color: '#ccc' } },
+        axisLabel: { fontFamily: 'Segoe UI', fontSize: 12 }
+      },
+      yAxis: {
+        type: 'value',
+        axisLine: { lineStyle: { color: '#ccc' } },
+        axisLabel: { fontFamily: 'Segoe UI', fontSize: 12 }
+      },
+      grid: {
+        left: '10%',
+        right: '10%',
+        bottom: '15%',
+        top: '20%'
+      },
+      series: [{
+        name: chartTitle,
+        type: 'line',
+        smooth: true,
+        data: data,
+        symbol: 'circle',
+        symbolSize: 6,
+        lineStyle: {
+          color: '#32BEA6',
+          width: 3
+        },
+        itemStyle: {
+          color: '#32BEA6'
+        },
+        areaStyle: {
+          // 渐变填充
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(50,190,166,0.5)' },
+            { offset: 1, color: 'rgba(50,190,166,0.1)' }
+          ])
+        }
+      }]
+    };
+    myChart.setOption(option);
+    // 自适应窗口变化
+    window.addEventListener('resize', function() {
+      myChart.resize();
+    });
+  }
+
+  // 为三个模型初始化 ECharts 折线图
+  initEChart('evaluationCurve1', evaluationCurve1Data, '模型1健康评估');
+  initEChart('evaluationCurve2', evaluationCurve2Data, '模型2健康评估');
+  initEChart('evaluationCurve3', evaluationCurve3Data, '模型3健康评估');
+});
+</script>
+
+<!-- 计算按钮与表单提交相关脚本 -->
+<script>
+$(document).ready(function() {
+  $('#calculate').click(function() {
+    var data = { value1: "1", value2: "2", value3: "3", value4: "4", value5: "5", value6: "6", value7: "7" };
+    $.ajax({
+      url: '/calculate',
+      type: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify(data),
+      success: function(response) {
+        console.log("计算成功");
+        window.location.href = '/result.html';
+      },
+      error: function(error) {
+        console.log("计算错误", error);
+        $('#error-msg').fadeIn();
+      }
+    });
+  });
+});
+
+function submitForm(clickedCell) {
+  var form = document.createElement('form');
+  form.method = 'post';
+  form.action = '/calculate';
+  var cells = clickedCell.parentElement.children;
+  for (var i = 0; i < cells.length - 2; i++) {
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'value' + (i + 1);
+    input.value = cells[i].innerText;
+    form.appendChild(input);
+  }
+  document.body.appendChild(form);
+  form.submit();
+}
+</script>
+</body>
+</html>
